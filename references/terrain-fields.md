@@ -1,0 +1,26 @@
+# Terrain fields for game worlds
+
+Source: Amit Patel, [Making maps with noise functions](https://www.redblobgames.com/maps/terrain-from-noise/) (Red Blob Games; published 2015, updated through 2022). This page teaches generation of elevation and biome *data*, leaving rendering to the game. Its primary examples are 2D map fields; the side-view volume workflow below is our application of those principles, not a feature demonstrated by the page.
+
+## Build the fields deliberately
+
+1. Specify the camera, world coordinates, tile scale, water level, important landmarks, required playable routes and intended large landforms. Sample seeded coherent noise at **world coordinates** so adjacent chunks agree. Use separate seeds or distant sample offsets for independent elevation, moisture and other properties; keep their seeds in the world record. Check the actual numeric range of the selected noise implementation before applying thresholds.
+2. Combine a few low-frequency octaves for large masses with smaller-amplitude high-frequency octaves for local contour. Normalize by the sum of weights if a predictable range is required, then shape the distribution with a curve/exponent for flatter lowlands or stronger mountains. Changing the octave mix can shift the distribution; recheck biome thresholds and land/water coverage. Preserve broad, readable silhouettes instead of uniformly noisy boundaries.
+3. Classify biomes from at least two meaningful fields, such as elevation and moisture, with optional temperature/latitude and authored regional constraints. An elevation-only lookup tends to create fixed horizontal bands. If an island is required, shape the broad field with distance from the intended coast/map edge; do not apply an island falloff blindly to an infinite world. Ridged transforms can emphasize ranges and quantized levels can make terraces, but choose them for terrain intent and game traversal.
+4. For distributed trees, rocks or props, select valid biome and slope first, then use a spacing rule such as a jittered grid or Poisson-disc sampling and check gameplay clearance. High-frequency noise peaks are an illustrative placement method in the source, which itself recommends other methods for better spacing. Render native tiles, transitions, surface materials and decorative layers only after the structural masks and biome data are stable.
+
+## Camera-specific geometry
+
+| View | Structural use of fields | Further geometry required |
+| --- | --- | --- |
+| Overhead map | Elevation/water mask and biome fields govern regions, coasts and material | Rivers, routes, accessible slopes, global landmarks and local collision need deliberate construction/validation. |
+| Side view/platformer | A 1D surface height `H(x)` can set a first pass for above-ground soil and hills | `H(x)` alone cannot represent undercuts, tunnels, bridges, suspended soil or multiple solid/air intervals per column. Make a 2D solid/empty occupancy mask; carve cave volumes and deliberate air pockets separately, preserve support and access, and validate jump/swim/dig routes. |
+| Isometric/dimetric or 3D | Elevation/biome fields describe world-space shape and materials | Project height correctly, resolve occlusion/sorting and ramps or traversable slopes; screen-space noise is not a substitute for world-space geometry. |
+
+For a side-view cave, begin with authored entrance/route anchors and playable clearance. Sample a separate low-frequency 2D cave field below the surface; threshold it into candidate voids, then connect or isolate components by design. Repair thin walls, unsupported platforms, tiny cavities, accidental surface openings and missing routes. Inspect multiple columns: an organic surface can coexist with distinct caves and air pockets. Decide what is solid for collision before selecting border/inner-corner tile variants. This is an inferred construction recipe combining the source's field method with the skill's [procedural game content workflow](pcg-games.md), not a claim that the article solves cave connectivity.
+
+## Stream and evaluate
+
+- Seed fields in global coordinates, not chunk-local coordinates. Derive all layer seeds reproducibly; use a halo for operations that inspect neighbors or smooth masks, then test seams at varied chunk boundaries. A toroidal/cylindrical sample is only needed if that axis must wrap. Keep separate world-space sampling and camera offset so scrolling does not change the terrain.
+- Inspect the field as grayscale, classified biome colors, binary collision and final native tiles. Review several seeds and map sizes at both overview and gameplay scale. Measure water/land ratios, component connectivity, cave volume, reachable destinations, spawn safety and silhouette repetition; play representative seeds. Do not use a pretty thumbnail to certify a playable world.
+- Noise produces local variation but does not enforce a number of lakes, river drainage, required coastline or intended routes. Add structural planning, explicit constraints, repairs and manual landmarks where the game's design requires them. The bundled `procedural_seed.py` produces periodic value-noise textures/particles; it does **not** implement this world-terrain pipeline or Perlin/Simplex noise.
