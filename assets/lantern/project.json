@@ -1,0 +1,25 @@
+{
+  "width": 32,
+  "height": 32,
+  "palette": {
+    "B": "#443047",
+    "M": "#94634e",
+    "H": "#e6ae67",
+    "G": "#34726b",
+    "D": "#24515a",
+    "C": "#57c49d",
+    "W": "#e5ffe5",
+    "L": "#f6d18a"
+  },
+  "outline": "#232034",
+  "frames": [
+    {
+      "name": "lantern",
+      "layers": [
+        {
+          "matrix": "body.txt"
+        }
+      ]
+    }
+  ]
+}
